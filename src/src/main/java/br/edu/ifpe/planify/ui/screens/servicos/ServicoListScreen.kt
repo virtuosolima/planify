@@ -12,7 +12,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -23,8 +22,6 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 import br.edu.ifpe.planify.model.Servico
 import br.edu.ifpe.planify.ui.viewmodel.ServicoViewModel
-import br.edu.ifpe.planify.ui.theme.PrimaryBlue
-import br.edu.ifpe.planify.ui.theme.TextSecondary
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,20 +39,20 @@ fun ServicoListScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Serviços", color = Color.White, fontWeight = FontWeight.Bold) },
+                title = { Text("Serviços", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = Color.White)
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = PrimaryBlue)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
             )
         },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onNavigateToAddServico,
-                containerColor = PrimaryBlue,
-                contentColor = Color.White
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Novo Serviço")
             }
@@ -65,11 +62,11 @@ fun ServicoListScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background(Color(0xFFF8F9FA))
+                .background(MaterialTheme.colorScheme.background)
         ) {
             if (servicos.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Nenhum serviço cadastrado", color = TextSecondary)
+                    Text("Nenhum serviço cadastrado", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 LazyColumn(
@@ -107,8 +104,8 @@ fun ServicoListScreen(
                             enableDismissFromStartToEnd = false,
                             backgroundContent = {
                                 val color = when (dismissState.dismissDirection) {
-                                    SwipeToDismissBoxValue.EndToStart -> Color.Red
-                                    else -> Color.Transparent
+                                    SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.errorContainer
+                                    else -> MaterialTheme.colorScheme.surface
                                 }
                                 Box(
                                     modifier = Modifier
@@ -120,7 +117,7 @@ fun ServicoListScreen(
                                     Icon(
                                         Icons.Default.Delete,
                                         contentDescription = "Excluir",
-                                        tint = Color.White
+                                        tint = MaterialTheme.colorScheme.onErrorContainer
                                     )
                                 }
                             }
@@ -140,7 +137,7 @@ fun ServicoItem(servico: Servico, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -152,12 +149,12 @@ fun ServicoItem(servico: Servico, onClick: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = servico.nome, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text(text = servico.descricao, color = TextSecondary, fontSize = 14.sp)
+                Text(text = servico.descricao, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
             }
             Text(
                 text = "R$ ${"%.2f".format(servico.preco)}",
                 fontWeight = FontWeight.Bold,
-                color = PrimaryBlue,
+                color = MaterialTheme.colorScheme.primary,
                 fontSize = 16.sp
             )
         }
