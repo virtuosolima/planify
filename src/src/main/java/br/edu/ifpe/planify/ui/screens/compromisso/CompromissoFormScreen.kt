@@ -1,36 +1,24 @@
 package br.edu.ifpe.planify.ui.screens.compromisso
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import br.edu.ifpe.planify.ui.components.PlanifyButton
-import br.edu.ifpe.planify.ui.components.PlanifyTextField
-import br.edu.ifpe.planify.ui.theme.PrimaryBlue
-import br.edu.ifpe.planify.ui.theme.TextSecondary
-
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import br.edu.ifpe.planify.model.Cliente
 import br.edu.ifpe.planify.model.Compromisso
 import br.edu.ifpe.planify.model.PaymentStatus
+import br.edu.ifpe.planify.model.Cliente
 import br.edu.ifpe.planify.model.Servico
+import br.edu.ifpe.planify.ui.components.PlanifyButton
+import br.edu.ifpe.planify.ui.components.PlanifyTextField
 import br.edu.ifpe.planify.ui.viewmodel.ClienteViewModel
 import br.edu.ifpe.planify.ui.viewmodel.CompromissoViewModel
 import br.edu.ifpe.planify.ui.viewmodel.ServicoViewModel
-import br.edu.ifpe.planify.ui.components.PlanifyButton
-import br.edu.ifpe.planify.ui.components.PlanifyTextField
-import br.edu.ifpe.planify.ui.theme.PrimaryBlue
-import br.edu.ifpe.planify.ui.theme.TextSecondary
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -60,13 +48,13 @@ fun CompromissoFormScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Novo Agendamento", color = Color.White, fontWeight = FontWeight.Bold) },
+                title = { Text("Novo Agendamento", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = Color.White)
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = PrimaryBlue)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
             )
         }
     ) { padding ->
@@ -74,7 +62,7 @@ fun CompromissoFormScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background(Color(0xFFF8F9FA))
+                .background(MaterialTheme.colorScheme.background)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -171,12 +159,21 @@ fun CompromissoFormScreen(
             ) {
                 Column {
                     Text(text = "Ativar Lembrete", fontWeight = FontWeight.SemiBold)
-                    Text(text = "Notificar antes do atendimento", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        text = "Notificar antes do atendimento",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
                 Switch(
                     checked = lembreteAtivo,
                     onCheckedChange = { lembreteAtivo = it },
-                    colors = SwitchDefaults.colors(checkedThumbColor = PrimaryBlue)
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                        checkedTrackColor = MaterialTheme.colorScheme.primary,
+                        uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+                        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
                 )
             }
 
