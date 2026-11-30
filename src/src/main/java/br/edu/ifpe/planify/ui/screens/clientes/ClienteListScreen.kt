@@ -13,19 +13,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 import br.edu.ifpe.planify.model.Cliente
 import br.edu.ifpe.planify.ui.viewmodel.ClienteViewModel
-import br.edu.ifpe.planify.ui.theme.PrimaryBlue
-import br.edu.ifpe.planify.ui.theme.TextSecondary
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,20 +48,20 @@ fun ClienteListScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Clientes", color = Color.White, fontWeight = FontWeight.Bold) },
+                title = { Text("Clientes", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = Color.White)
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = PrimaryBlue)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
             )
         },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onNavigateToAddCliente,
-                containerColor = PrimaryBlue,
-                contentColor = Color.White
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Novo Cliente")
             }
@@ -75,7 +71,7 @@ fun ClienteListScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background(Color(0xFFF8F9FA))
+                .background(MaterialTheme.colorScheme.background)
         ) {
             // Search Bar
             OutlinedTextField(
@@ -88,15 +84,15 @@ fun ClienteListScreen(
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = PrimaryBlue,
-                    unfocusedBorderColor = Color.LightGray
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline
                 )
             )
 
             // Clients List
             if (filteredClientes.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Nenhum cliente cadastrado", color = TextSecondary)
+                    Text("Nenhum cliente cadastrado", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 LazyColumn(
@@ -134,8 +130,8 @@ fun ClienteListScreen(
                             enableDismissFromStartToEnd = false,
                             backgroundContent = {
                                 val color = when (dismissState.dismissDirection) {
-                                    SwipeToDismissBoxValue.EndToStart -> Color.Red
-                                    else -> Color.Transparent
+                                    SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.errorContainer
+                                    else -> MaterialTheme.colorScheme.surface
                                 }
                                 Box(
                                     modifier = Modifier
@@ -147,7 +143,7 @@ fun ClienteListScreen(
                                     Icon(
                                         Icons.Default.Delete,
                                         contentDescription = "Excluir",
-                                        tint = Color.White
+                                        tint = MaterialTheme.colorScheme.onErrorContainer
                                     )
                                 }
                             }
@@ -167,7 +163,7 @@ fun ClienteItem(cliente: Cliente, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -180,19 +176,19 @@ fun ClienteItem(cliente: Cliente, onClick: () -> Unit) {
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .background(PrimaryBlue.copy(alpha = 0.1f), RoundedCornerShape(20.dp)),
+                    .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(20.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = cliente.nome.take(1).uppercase(),
-                    color = PrimaryBlue,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontWeight = FontWeight.Bold
                 )
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column {
                 Text(text = cliente.nome, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                Text(text = cliente.telefone, color = TextSecondary, fontSize = 14.sp)
+                Text(text = cliente.telefone, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
             }
         }
     }
