@@ -18,11 +18,6 @@ val BackgroundDark = Color(0xFF11152E)
 val SurfaceDark = Color(0xFF1C2243)
 val TextDark = Color(0xFFF1F2FF)
 
-val BackgroundWhite = BackgroundLight
-val SurfaceWhite = SurfaceLight
-val TextPrimary = TextLight
 val TextSecondary = Color(0xFF6C757D)
 
-val SuccessGreen = Color(0xFF28A745)
 val ErrorRed = Color(0xFFDC3545)
-val WarningYellow = Color(0xFFFFC107)

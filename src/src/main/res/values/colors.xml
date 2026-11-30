@@ -7,13 +7,4 @@
     <color name="planify_background">#FFF5F6FF</color>
     <color name="planify_surface">#FFFFFFFF</color>
     <color name="planify_text">#FF252747</color>
-
-    <!-- Recursos antigos preservados para compatibilidade -->
-    <color name="purple_200">#FFDCE0FF</color>
-    <color name="purple_500">#FF1A2184</color>
-    <color name="purple_700">#FF353DAB</color>
-    <color name="teal_200">#FFAAB4FF</color>
-    <color name="teal_700">#FF8795F5</color>
-    <color name="black">#FF11152E</color>
-    <color name="white">#FFFFFFFF</color>
 </resources>

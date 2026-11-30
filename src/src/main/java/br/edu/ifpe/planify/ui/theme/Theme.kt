@@ -26,8 +26,14 @@ private val LightColorScheme = lightColorScheme(
     onBackground = TextLight,
     surface = SurfaceLight,
     onSurface = TextLight,
+    surfaceVariant = SecondaryBlue,
+    onSurfaceVariant = TextLight,
+    outline = TextSecondary,
+    outlineVariant = SecondaryBlue,
     error = ErrorRed,
-    onError = SurfaceLight
+    onError = SurfaceLight,
+    errorContainer = ErrorRed,
+    onErrorContainer = SurfaceLight
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -45,8 +51,14 @@ private val DarkColorScheme = darkColorScheme(
     onBackground = TextDark,
     surface = SurfaceDark,
     onSurface = TextDark,
+    surfaceVariant = SecondaryDark,
+    onSurfaceVariant = TextDark,
+    outline = TertiaryDark,
+    outlineVariant = SecondaryDark,
     error = ErrorRed,
-    onError = SurfaceLight
+    onError = SurfaceLight,
+    errorContainer = ErrorRed,
+    onErrorContainer = SurfaceLight
 )
 
 @Composable
@@ -60,7 +72,7 @@ fun PlanifyTheme(
         SideEffect {
             val window = (view.context as Activity).window
             window.statusBarColor = colorScheme.primary.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkTheme
         }
     }
 
