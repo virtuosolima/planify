@@ -6,11 +6,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import br.edu.ifpe.planify.ui.theme.PrimaryBlue
-import br.edu.ifpe.planify.ui.theme.TextSecondary
 
 @Composable
 fun SummaryCard(
@@ -20,7 +17,7 @@ fun SummaryCard(
 ) {
     Card(
         modifier = modifier.padding(4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -33,14 +30,14 @@ fun SummaryCard(
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelMedium,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = PrimaryBlue
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -51,8 +48,7 @@ fun PlanifyButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    containerColor: Color = PrimaryBlue
+    enabled: Boolean = true
 ) {
     Button(
         onClick = onClick,
@@ -61,15 +57,16 @@ fun PlanifyButton(
             .height(56.dp),
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(
-            containerColor = containerColor,
-            disabledContainerColor = Color.LightGray
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.titleMedium,
-            color = if (enabled) Color.White else Color.DarkGray
+            style = MaterialTheme.typography.titleMedium
         )
     }
 }
@@ -96,8 +93,8 @@ fun PlanifyTextField(
         trailingIcon = trailingIcon,
         shape = RoundedCornerShape(12.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = PrimaryBlue,
-            focusedLabelColor = PrimaryBlue
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            focusedLabelColor = MaterialTheme.colorScheme.primary
         )
     )
 }
