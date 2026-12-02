@@ -14,25 +14,20 @@ import androidx.core.view.WindowCompat
 
 private val LightColorScheme = lightColorScheme(
     primary = PrimaryBlue,
-    onPrimary = SurfaceWhite,
-    primaryContainer = SecondaryBlue,
-    onPrimaryContainer = SurfaceWhite,
-    secondary = AccentBlue,
-    onSecondary = SurfaceWhite,
-    background = BackgroundWhite,
-    surface = SurfaceWhite,
-    onBackground = TextPrimary,
-    onSurface = TextPrimary,
-    error = ErrorRed,
-    onError = SurfaceWhite
+    onPrimary = Color.White,
+    background = Color(0xFFF8F9FA),
+    surface = Color.White,
+    onBackground = Color(0xFF010736),
+    onSurface = Color(0xFF010736)
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = PrimaryBlue,
-    onPrimary = SurfaceWhite,
-    secondary = AccentBlue,
+    primary = Color(0xFF90CAF9), // Azul mais claro para legibilidade no escuro
+    onPrimary = Color(0xFF010736),
     background = Color(0xFF121212),
-    surface = Color(0xFF1E1E1E)
+    surface = Color(0xFF1E1E1E),
+    onBackground = Color.White,
+    onSurface = Color.White
 )
 
 @Composable
@@ -45,8 +40,8 @@ fun PlanifyTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.primary.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+            window.statusBarColor = if (darkTheme) Color(0xFF121212).toArgb() else PrimaryBlue.toArgb()
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
         }
     }
 
