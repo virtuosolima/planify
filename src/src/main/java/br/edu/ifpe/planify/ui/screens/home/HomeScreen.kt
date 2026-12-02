@@ -75,27 +75,32 @@ fun HomeScreen(
             }
         },
         bottomBar = {
-            BottomAppBar(
-                containerColor = Color.White,
-                contentColor = PrimaryBlue
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surface,
+                tonalElevation = 8.dp
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    IconButton(onClick = onNavigateToClientes) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.Person, contentDescription = "Clientes")
-                            Text("Clientes", fontSize = 10.sp)
-                        }
-                    }
-                    IconButton(onClick = onNavigateToServicos) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.ShoppingCart, contentDescription = "Serviços")
-                            Text("Serviços", fontSize = 10.sp)
-                        }
-                    }
-                }
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onNavigateToClientes,
+                    icon = { Icon(Icons.Default.Person, contentDescription = "Clientes") },
+                    label = { Text("Clientes") },
+                    colors = NavigationBarItemDefaults.colors(
+                        unselectedIconColor = MaterialTheme.colorScheme.primary,
+                        unselectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = Color.Transparent
+                    )
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onNavigateToServicos,
+                    icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Serviços") },
+                    label = { Text("Serviços") },
+                    colors = NavigationBarItemDefaults.colors(
+                        unselectedIconColor = MaterialTheme.colorScheme.primary,
+                        unselectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = Color.Transparent
+                    )
+                )
             }
         }
     ) { padding ->
@@ -103,7 +108,7 @@ fun HomeScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background(Color(0xFFF8F9FA))
+                .background(MaterialTheme.colorScheme.background)
         ) {
             SummarySection(
                 totalCompromissos = allCompromissos.size,
@@ -124,7 +129,8 @@ fun HomeScreen(
                 text = "Compromissos do dia",
                 modifier = Modifier.padding(horizontal = 16.dp),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -139,11 +145,8 @@ fun HomeScreen(
                             onDelete = { compromisso ->
                                 scope.launch {
                                     compromissoViewModel.delete(compromisso)
-                                    val msgRemovido = "Compromisso removido" // Fallback se R.string.msg_removido falhar
-                                    val btnDesfazer = "Desfazer"
-                                    val result = snackbarHostState.showSnackbar(
-                                        message = msgRemovido,
-                                        actionLabel = btnDesfazer,
+                                    snackbarHostState.showSnackbar(
+                                        message = "Compromisso removido",
                                         duration = SnackbarDuration.Short
                                     )
                                 }
@@ -166,7 +169,7 @@ fun HomeLoadingContent() {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator(color = PrimaryBlue)
             Spacer(modifier = Modifier.height(16.dp))
-            Text(stringResource(R.string.estado_carregando), color = TextSecondary)
+            Text(stringResource(R.string.estado_carregando), color = MaterialTheme.colorScheme.onBackground)
         }
     }
 }
@@ -182,19 +185,19 @@ fun HomeEmptyContent() {
                 imageVector = Icons.Default.DateRange,
                 contentDescription = null,
                 modifier = Modifier.size(64.dp),
-                tint = PrimaryBlue.copy(alpha = 0.2f)
+                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.estado_vazio_titulo),
                 style = MaterialTheme.typography.headlineSmall,
-                color = PrimaryBlue,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 text = stringResource(R.string.estado_vazio_mensagem),
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center
             )
         }
@@ -218,11 +221,12 @@ fun HomeErrorContent(mensagem: String, onRetry: () -> Unit) {
             Text(
                 text = stringResource(R.string.estado_erro_titulo),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
             )
             Text(
                 text = mensagem,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -268,7 +272,7 @@ fun DatePickerSection(selectedDate: LocalDate, onDateSelected: (LocalDate) -> Un
             Card(
                 onClick = { onDateSelected(date) },
                 colors = CardDefaults.cardColors(
-                    containerColor = if (isSelected) PrimaryBlue else Color.White
+                    containerColor = if (isSelected) PrimaryBlue else MaterialTheme.colorScheme.surface
                 ),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.width(60.dp)
@@ -279,12 +283,12 @@ fun DatePickerSection(selectedDate: LocalDate, onDateSelected: (LocalDate) -> Un
                 ) {
                     Text(
                         text = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale("pt", "BR")),
-                        color = if (isSelected) Color.White else TextSecondary,
+                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                     Text(
                         text = date.dayOfMonth.toString(),
-                        color = if (isSelected) Color.White else PrimaryBlue,
+                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp
                     )
@@ -316,13 +320,10 @@ fun AppointmentsList(compromissos: List<Compromisso>, onDelete: (Compromisso) ->
                 enableDismissFromStartToEnd = false,
                 backgroundContent = {
                     val color = when (dismissState.dismissDirection) {
-                        SwipeToDismissBoxValue.EndToStart -> Color.Red
+                        SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error
                         else -> Color.Transparent
                     }
-                    Box(
-                        modifier = Modifier.fillMaxSize().background(color, RoundedCornerShape(16.dp)).padding(horizontal = 20.dp),
-                        contentAlignment = Alignment.CenterEnd
-                    ) {
+                    Box(modifier = Modifier.fillMaxSize().background(color, RoundedCornerShape(16.dp)).padding(horizontal = 20.dp), contentAlignment = Alignment.CenterEnd) {
                         Icon(Icons.Default.Delete, contentDescription = "Excluir", tint = Color.White)
                     }
                 }
@@ -337,7 +338,7 @@ fun AppointmentsList(compromissos: List<Compromisso>, onDelete: (Compromisso) ->
 fun AppointmentItem(appointment: Compromisso) {
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
     Card(
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth()
@@ -348,23 +349,32 @@ fun AppointmentItem(appointment: Compromisso) {
                     text = appointment.horarioInicial.format(timeFormatter),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.ExtraBold,
-                    color = PrimaryBlue
+                    color = MaterialTheme.colorScheme.primary
                 )
                 if (appointment.temLembrete) {
                     Icon(
                         imageVector = Icons.Default.Notifications,
                         contentDescription = null,
-                        tint = PrimaryBlue,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp)
                     )
                 }
             }
             Spacer(modifier = Modifier.width(20.dp))
-            Box(modifier = Modifier.width(1.dp).height(40.dp).background(Color.LightGray))
+            Box(modifier = Modifier.width(1.dp).height(40.dp).background(MaterialTheme.colorScheme.outlineVariant))
             Spacer(modifier = Modifier.width(20.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = appointment.descricao, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                Text(text = "Valor: R$ %.2f".format(appointment.valor), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text(
+                    text = appointment.descricao, 
+                    style = MaterialTheme.typography.bodyLarge, 
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "Valor: R$ %.2f".format(appointment.valor), 
+                    style = MaterialTheme.typography.bodySmall, 
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             Surface(
                 color = if (appointment.statusPagamento == PaymentStatus.PAGO) Color(0xFFE8F5E9) else Color(0xFFFFF3E0),

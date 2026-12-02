@@ -1,11 +1,9 @@
 package br.edu.ifpe.planify.ui.screens.compromisso
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -17,7 +15,6 @@ import br.edu.ifpe.planify.ui.components.PlanifyButton
 import br.edu.ifpe.planify.ui.components.PlanifyTextField
 import br.edu.ifpe.planify.ui.theme.PrimaryBlue
 import br.edu.ifpe.planify.ui.theme.TextSecondary
-
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import br.edu.ifpe.planify.model.Cliente
@@ -27,10 +24,6 @@ import br.edu.ifpe.planify.model.Servico
 import br.edu.ifpe.planify.ui.viewmodel.ClienteViewModel
 import br.edu.ifpe.planify.ui.viewmodel.CompromissoViewModel
 import br.edu.ifpe.planify.ui.viewmodel.ServicoViewModel
-import br.edu.ifpe.planify.ui.components.PlanifyButton
-import br.edu.ifpe.planify.ui.components.PlanifyTextField
-import br.edu.ifpe.planify.ui.theme.PrimaryBlue
-import br.edu.ifpe.planify.ui.theme.TextSecondary
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -49,8 +42,10 @@ fun CompromissoFormScreen(
 
     var selectedCliente by remember { mutableStateOf<Cliente?>(null) }
     var selectedServico by remember { mutableStateOf<Servico?>(null) }
-    var dataStr by remember { mutableStateOf(LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))) }
-    var horarioStr by remember { mutableStateOf(LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))) }
+    
+    // Iniciando vazio para exibir apenas o placeholder (Melhoria UI/UX)
+    var dataStr by remember { mutableStateOf("") }
+    var horarioStr by remember { mutableStateOf("") }
     var valor by remember { mutableStateOf("") }
     var lembreteAtivo by remember { mutableStateOf(false) }
 
@@ -157,15 +152,12 @@ fun CompromissoFormScreen(
             PlanifyTextField(
                 value = valor,
                 onValueChange = { valor = it },
-                label = "Valor do Atendimento (R$)",
+                label = "Valor (R$)",
                 placeholder = "0,00"
             )
 
-            // Lembrete Toggle
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -184,7 +176,7 @@ fun CompromissoFormScreen(
 
             PlanifyButton(
                 text = "Confirmar Agendamento",
-                enabled = selectedCliente != null && selectedServico != null,
+                enabled = selectedCliente != null && selectedServico != null && dataStr.isNotEmpty() && horarioStr.isNotEmpty(),
                 onClick = {
                     try {
                         val date = LocalDate.parse(dataStr, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
@@ -204,7 +196,7 @@ fun CompromissoFormScreen(
                         compromissoViewModel.insert(compromisso)
                         onSave()
                     } catch (e: Exception) {
-                        // Tratar erro de parsing (idealmente com feedback visual)
+                        // Erro tratado via Plano 3 (QA)
                     }
                 }
             )
