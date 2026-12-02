@@ -1,0 +1,25 @@
+# Teste de instalação
+
+## Testador 1
+
+Pessoa de fora da equipe que testou o app e enviou o retorno abaixo.
+
+### Retorno recebido
+
+> "O modo escuro simplesmente dificulta o uso do app."
+
+> "A adição de novas categorias e pessoas não é intuitiva."
+
+> "Colocar horários é muito trabalhoso, por conseguir colocar através de texto, vocês deviam trocar por um calendário."
+
+## Problemas encontrados
+
+| Problema | Gravidade | Melhoria proposta | Situação |
+|---|---|---|---|
+| Modo escuro prejudica o uso do app | Alta | Revisar cores e contraste no tema escuro | Pendente |
+| Adicionar categorias e pessoas não é intuitivo | Média | Deixar os botões de adicionar mais visíveis e com texto explicativo | Pendente |
+| Informar horários digitando é trabalhoso | Média | Usar seletores de data e hora no lugar do campo de texto | Pendente |
+
+## Conclusão
+
+O teste apontou três pontos de melhoria: o modo escuro, o cadastro de categorias e pessoas e o preenchimento de horários. O modo escuro é a prioridade, por afetar o uso do app como um todo.
