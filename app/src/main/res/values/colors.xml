@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cores Oficiais Planify (Item 1 do Manual) -->
+    <color name="primary_blue">#010736</color>
+    <color name="secondary_blue">#1A1F4D</color>
+    <color name="background_light">#F8F9FA</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>
