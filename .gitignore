@@ -18,3 +18,4 @@ local.properties
 .kotlin/
 .idea/
 *.apk
+app/release/
