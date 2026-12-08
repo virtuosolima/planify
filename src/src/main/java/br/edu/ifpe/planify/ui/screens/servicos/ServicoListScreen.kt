@@ -24,7 +24,6 @@ import kotlinx.coroutines.launch
 import br.edu.ifpe.planify.model.Servico
 import br.edu.ifpe.planify.ui.viewmodel.ServicoViewModel
 import br.edu.ifpe.planify.ui.theme.PrimaryBlue
-import br.edu.ifpe.planify.ui.theme.TextSecondary
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,11 +64,14 @@ fun ServicoListScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background(Color(0xFFF8F9FA))
+                .background(MaterialTheme.colorScheme.background)
         ) {
             if (servicos.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Nenhum serviço cadastrado", color = TextSecondary)
+                    Text(
+                        text = "Nenhum serviço cadastrado",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             } else {
                 LazyColumn(
@@ -107,7 +109,7 @@ fun ServicoListScreen(
                             enableDismissFromStartToEnd = false,
                             backgroundContent = {
                                 val color = when (dismissState.dismissDirection) {
-                                    SwipeToDismissBoxValue.EndToStart -> Color.Red
+                                    SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error
                                     else -> Color.Transparent
                                 }
                                 Box(
@@ -120,7 +122,7 @@ fun ServicoListScreen(
                                     Icon(
                                         Icons.Default.Delete,
                                         contentDescription = "Excluir",
-                                        tint = Color.White
+                                        tint = MaterialTheme.colorScheme.onError
                                     )
                                 }
                             }
@@ -140,7 +142,10 @@ fun ServicoItem(servico: Servico, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -151,13 +156,22 @@ fun ServicoItem(servico: Servico, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = servico.nome, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text(text = servico.descricao, color = TextSecondary, fontSize = 14.sp)
+                Text(
+                    text = servico.nome,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = servico.descricao,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 14.sp
+                )
             }
             Text(
                 text = "R$ ${"%.2f".format(servico.preco)}",
                 fontWeight = FontWeight.Bold,
-                color = PrimaryBlue,
+                color = MaterialTheme.colorScheme.primary,
                 fontSize = 16.sp
             )
         }

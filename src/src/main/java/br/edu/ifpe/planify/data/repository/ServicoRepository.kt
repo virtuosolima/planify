@@ -5,9 +5,9 @@ import br.edu.ifpe.planify.model.Servico
 import kotlinx.coroutines.flow.Flow
 
 class ServicoRepository(private val servicoDao: ServicoDao) {
-    val allServicos: Flow<List<Servico>> = servicoDao.getAllServicos()
+    fun getAllServicos(usuarioId: String): Flow<List<Servico>> = servicoDao.getAllServicos(usuarioId)
 
-    suspend fun getServicoById(id: Int): Servico? = servicoDao.getServicoById(id)
+    suspend fun getServicoById(id: Int, usuarioId: String): Servico? = servicoDao.getServicoById(id, usuarioId)
 
     suspend fun insert(servico: Servico) = servicoDao.insertServico(servico)
 

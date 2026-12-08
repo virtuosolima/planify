@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -20,7 +21,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Settings
 import kotlinx.coroutines.launch
 import br.edu.ifpe.planify.model.Cliente
 import br.edu.ifpe.planify.ui.viewmodel.ClienteViewModel
@@ -40,12 +41,45 @@ fun ClienteListScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    var clienteToAction by remember { mutableStateOf<Cliente?>(null) }
+
     val filteredClientes = remember(searchQuery, clientes) {
-        if (searchQuery.isBlank()) {
+        val baseList = if (searchQuery.isBlank()) {
             clientes
         } else {
             clientes.filter { it.nome.contains(searchQuery, ignoreCase = true) }
         }
+        // Ordenar: Ativos primeiro, depois Inativos
+        baseList.sortedWith(compareByDescending<Cliente> { it.ativo }.thenBy { it.nome })
+    }
+
+    if (clienteToAction != null) {
+        AlertDialog(
+            onDismissRequest = { clienteToAction = null },
+            title = { Text("Gerenciar Cliente") },
+            text = { Text("Deseja alterar o status ou remover permanentemente este cliente?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        clienteToAction?.let { viewModel.alternarAtivacaoCliente(it) }
+                        clienteToAction = null
+                    }
+                ) { 
+                    Text(if (clienteToAction?.ativo == true) "Desativar Cliente" else "Ativar Cliente") 
+                }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(
+                        onClick = {
+                            clienteToAction?.let { viewModel.delete(it) }
+                            clienteToAction = null
+                        }
+                    ) { Text("Excluir Permanentemente", color = MaterialTheme.colorScheme.error) }
+                    TextButton(onClick = { clienteToAction = null }) { Text("Voltar") }
+                }
+            }
+        )
     }
 
     Scaffold(
@@ -75,7 +109,7 @@ fun ClienteListScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background(Color(0xFFF8F9FA))
+                .background(MaterialTheme.colorScheme.background)
         ) {
             // Search Bar
             OutlinedTextField(
@@ -89,14 +123,14 @@ fun ClienteListScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = PrimaryBlue,
-                    unfocusedBorderColor = Color.LightGray
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline
                 )
             )
 
             // Clients List
             if (filteredClientes.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Nenhum cliente cadastrado", color = TextSecondary)
+                    Text("Nenhum cliente cadastrado", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 LazyColumn(
@@ -111,18 +145,8 @@ fun ClienteListScreen(
                         val dismissState = rememberSwipeToDismissBoxState(
                             confirmValueChange = { value ->
                                 if (value == SwipeToDismissBoxValue.EndToStart) {
-                                    scope.launch {
-                                        viewModel.delete(cliente)
-                                        val result = snackbarHostState.showSnackbar(
-                                            message = "Cliente removido",
-                                            actionLabel = "Desfazer",
-                                            duration = SnackbarDuration.Short
-                                        )
-                                        if (result == SnackbarResult.ActionPerformed) {
-                                            viewModel.insert(cliente)
-                                        }
-                                    }
-                                    true
+                                    clienteToAction = cliente
+                                    false
                                 } else {
                                     false
                                 }
@@ -134,7 +158,7 @@ fun ClienteListScreen(
                             enableDismissFromStartToEnd = false,
                             backgroundContent = {
                                 val color = when (dismissState.dismissDirection) {
-                                    SwipeToDismissBoxValue.EndToStart -> Color.Red
+                                    SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.secondary
                                     else -> Color.Transparent
                                 }
                                 Box(
@@ -145,8 +169,8 @@ fun ClienteListScreen(
                                     contentAlignment = Alignment.CenterEnd
                                 ) {
                                     Icon(
-                                        Icons.Default.Delete,
-                                        contentDescription = "Excluir",
+                                        Icons.Default.Settings,
+                                        contentDescription = "Gerenciar",
                                         tint = Color.White
                                     )
                                 }
@@ -166,8 +190,10 @@ fun ClienteListScreen(
 fun ClienteItem(cliente: Cliente, onClick: () -> Unit) {
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        modifier = Modifier
+            .fillMaxWidth()
+            .alpha(if (cliente.ativo) 1f else 0.6f),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -190,9 +216,31 @@ fun ClienteItem(cliente: Cliente, onClick: () -> Unit) {
                 )
             }
             Spacer(modifier = Modifier.width(16.dp))
-            Column {
-                Text(text = cliente.nome, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                Text(text = cliente.telefone, color = TextSecondary, fontSize = 14.sp)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = cliente.nome, 
+                    fontWeight = FontWeight.SemiBold, 
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = cliente.telefone, 
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, 
+                    fontSize = 14.sp
+                )
+            }
+            if (!cliente.ativo) {
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = "INATIVO",
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
             }
         }
     }

@@ -1,20 +1,26 @@
 package br.edu.ifpe.planify.ui.screens.compromisso
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import br.edu.ifpe.planify.ui.components.PlanifyButton
 import br.edu.ifpe.planify.ui.components.PlanifyTextField
 import br.edu.ifpe.planify.ui.theme.PrimaryBlue
-import br.edu.ifpe.planify.ui.theme.TextSecondary
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import br.edu.ifpe.planify.model.Cliente
@@ -24,9 +30,13 @@ import br.edu.ifpe.planify.model.Servico
 import br.edu.ifpe.planify.ui.viewmodel.ClienteViewModel
 import br.edu.ifpe.planify.ui.viewmodel.CompromissoViewModel
 import br.edu.ifpe.planify.ui.viewmodel.ServicoViewModel
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,20 +47,84 @@ fun CompromissoFormScreen(
     onNavigateBack: () -> Unit,
     onSave: () -> Unit
 ) {
-    val clientes by clienteViewModel.allClientes.collectAsState()
+    val allClientes by clienteViewModel.allClientes.collectAsState()
     val servicos by servicoViewModel.allServicos.collectAsState()
+
+    // PLANO 03: Filtrar apenas clientes ativos para novos agendamentos
+    val activeClientes = remember(allClientes) { allClientes.filter { it.ativo } }
 
     var selectedCliente by remember { mutableStateOf<Cliente?>(null) }
     var selectedServico by remember { mutableStateOf<Servico?>(null) }
     
-    // Iniciando vazio para exibir apenas o placeholder (Melhoria UI/UX)
-    var dataStr by remember { mutableStateOf("") }
-    var horarioStr by remember { mutableStateOf("") }
+    var selectedDate by remember { mutableStateOf<LocalDate?>(null) }
+    var selectedTime by remember { mutableStateOf<LocalTime?>(null) }
     var valor by remember { mutableStateOf("") }
     var lembreteAtivo by remember { mutableStateOf(false) }
 
     var expandedCliente by remember { mutableStateOf(false) }
     var expandedServico by remember { mutableStateOf(false) }
+    
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
+
+    // PLANO 02: Formatação amigável
+    val friendlyDateFormatter = DateTimeFormatter.ofPattern("dd 'de' MMM, yyyy", Locale("pt", "BR"))
+    val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+    val datePickerState = rememberDatePickerState(
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                val day = Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate()
+                return !day.isBefore(LocalDate.now())
+            }
+        }
+    )
+    
+    val timePickerState = rememberTimePickerState(
+        initialHour = LocalTime.now().hour,
+        initialMinute = LocalTime.now().minute
+    )
+
+    if (showDatePicker) {
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        selectedDate = Instant.ofEpochMilli(millis)
+                            .atZone(ZoneOffset.UTC)
+                            .toLocalDate()
+                    }
+                    showDatePicker = false
+                }) { Text("OK") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) { Text("Cancelar") }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
+
+    if (showTimePicker) {
+        AlertDialog(
+            onDismissRequest = { showTimePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    selectedTime = LocalTime.of(timePickerState.hour, timePickerState.minute)
+                    showTimePicker = false
+                }) { Text("OK") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTimePicker = false }) { Text("Cancelar") }
+            },
+            text = {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    TimePicker(state = timePickerState)
+                }
+            }
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -69,11 +143,11 @@ fun CompromissoFormScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background(Color(0xFFF8F9FA))
+                .background(MaterialTheme.colorScheme.background)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Cliente Selection
+            // Seleção de Cliente
             ExposedDropdownMenuBox(
                 expanded = expandedCliente,
                 onExpandedChange = { expandedCliente = !expandedCliente }
@@ -83,14 +157,15 @@ fun CompromissoFormScreen(
                     onValueChange = {},
                     readOnly = true,
                     label = "Selecionar Cliente",
-                    placeholder = "Selecione um cliente",
+                    placeholder = "Escolha um cliente",
+                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                     modifier = Modifier.menuAnchor()
                 )
                 ExposedDropdownMenu(
                     expanded = expandedCliente,
                     onDismissRequest = { expandedCliente = false }
                 ) {
-                    clientes.forEach { cliente ->
+                    activeClientes.forEach { cliente ->
                         DropdownMenuItem(
                             text = { Text(cliente.nome) },
                             onClick = {
@@ -102,7 +177,7 @@ fun CompromissoFormScreen(
                 }
             }
 
-            // Servico Selection
+            // Seleção de Serviço
             ExposedDropdownMenuBox(
                 expanded = expandedServico,
                 onExpandedChange = { expandedServico = !expandedServico }
@@ -112,7 +187,8 @@ fun CompromissoFormScreen(
                     onValueChange = {},
                     readOnly = true,
                     label = "Selecionar Serviço",
-                    placeholder = "Selecione um serviço",
+                    placeholder = "Escolha um serviço",
+                    leadingIcon = { Icon(Icons.Default.ShoppingCart, contentDescription = null) },
                     modifier = Modifier.menuAnchor()
                 )
                 ExposedDropdownMenu(
@@ -133,27 +209,50 @@ fun CompromissoFormScreen(
             }
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PlanifyTextField(
-                    value = dataStr,
-                    onValueChange = { dataStr = it },
-                    label = "Data",
-                    modifier = Modifier.weight(1f),
-                    placeholder = "DD/MM/AAAA"
-                )
-                PlanifyTextField(
-                    value = horarioStr,
-                    onValueChange = { horarioStr = it },
-                    label = "Horário",
-                    modifier = Modifier.weight(1f),
-                    placeholder = "HH:mm"
-                )
+                Box(modifier = Modifier.weight(1f).clickable { showDatePicker = true }) {
+                    PlanifyTextField(
+                        value = selectedDate?.format(friendlyDateFormatter) ?: "",
+                        onValueChange = {},
+                        label = "Data",
+                        readOnly = true,
+                        enabled = false,
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = "Selecione",
+                        trailingIcon = { Icon(Icons.Default.DateRange, contentDescription = null) },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                            disabledBorderColor = MaterialTheme.colorScheme.outline,
+                            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    )
+                }
+                Box(modifier = Modifier.weight(1f).clickable { showTimePicker = true }) {
+                    PlanifyTextField(
+                        value = selectedTime?.format(timeFormatter) ?: "",
+                        onValueChange = {},
+                        label = "Horário",
+                        readOnly = true,
+                        enabled = false,
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = "Selecione",
+                        trailingIcon = { Icon(Icons.Default.Notifications, contentDescription = null) },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                            disabledBorderColor = MaterialTheme.colorScheme.outline,
+                            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    )
+                }
             }
 
             PlanifyTextField(
                 value = valor,
                 onValueChange = { valor = it },
-                label = "Valor (R$)",
-                placeholder = "0,00"
+                label = "Valor do Atendimento (R$)",
+                placeholder = "0,00",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
 
             Row(
@@ -162,13 +261,20 @@ fun CompromissoFormScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column {
-                    Text(text = "Ativar Lembrete", fontWeight = FontWeight.SemiBold)
-                    Text(text = "Notificar antes do atendimento", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        text = "Ativar Lembrete", 
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Notificar antes do atendimento", 
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, 
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
                 Switch(
                     checked = lembreteAtivo,
-                    onCheckedChange = { lembreteAtivo = it },
-                    colors = SwitchDefaults.colors(checkedThumbColor = PrimaryBlue)
+                    onCheckedChange = { lembreteAtivo = it }
                 )
             }
 
@@ -176,28 +282,22 @@ fun CompromissoFormScreen(
 
             PlanifyButton(
                 text = "Confirmar Agendamento",
-                enabled = selectedCliente != null && selectedServico != null && dataStr.isNotEmpty() && horarioStr.isNotEmpty(),
+                enabled = selectedCliente != null && selectedServico != null && selectedDate != null && selectedTime != null,
                 onClick = {
-                    try {
-                        val date = LocalDate.parse(dataStr, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-                        val time = LocalTime.parse(horarioStr, DateTimeFormatter.ofPattern("HH:mm"))
-                        
-                        val compromisso = Compromisso(
-                            clienteId = selectedCliente?.id ?: 0,
-                            servicoId = selectedServico?.id ?: 0,
-                            descricao = "${selectedServico?.nome} - ${selectedCliente?.nome}",
-                            data = date,
-                            horarioInicial = time,
-                            valor = valor.toDoubleOrNull() ?: 0.0,
-                            statusPagamento = PaymentStatus.PENDENTE,
-                            temLembrete = lembreteAtivo
-                        )
-                        
-                        compromissoViewModel.insert(compromisso)
-                        onSave()
-                    } catch (e: Exception) {
-                        // Erro tratado via Plano 3 (QA)
-                    }
+                    val compromisso = Compromisso(
+                        usuarioId = "", // ViewModel preencherá com o ID real
+                        clienteId = selectedCliente?.id ?: 0,
+                        servicoId = selectedServico?.id ?: 0,
+                        descricao = "${selectedServico?.nome} - ${selectedCliente?.nome}",
+                        data = selectedDate!!,
+                        horarioInicial = selectedTime!!,
+                        valor = valor.toDoubleOrNull() ?: 0.0,
+                        statusPagamento = PaymentStatus.PENDENTE,
+                        temLembrete = lembreteAtivo
+                    )
+                    
+                    compromissoViewModel.insert(compromisso)
+                    onSave()
                 }
             )
         }

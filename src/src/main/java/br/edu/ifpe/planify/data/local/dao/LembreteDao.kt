@@ -6,11 +6,11 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface LembreteDao {
-    @Query("SELECT * FROM lembretes")
-    fun getAllLembretes(): Flow<List<Lembrete>>
+    @Query("SELECT * FROM lembretes WHERE usuarioId = :usuarioId")
+    fun getAllLembretes(usuarioId: String): Flow<List<Lembrete>>
 
-    @Query("SELECT * FROM lembretes WHERE compromissoId = :compromissoId")
-    fun getLembretesForCompromisso(compromissoId: Int): Flow<List<Lembrete>>
+    @Query("SELECT * FROM lembretes WHERE compromissoId = :compromissoId AND usuarioId = :usuarioId")
+    fun getLembretesForCompromisso(compromissoId: Int, usuarioId: String): Flow<List<Lembrete>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertLembrete(lembrete: Lembrete)

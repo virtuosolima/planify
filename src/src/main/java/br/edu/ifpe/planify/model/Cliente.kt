@@ -7,7 +7,9 @@ import androidx.room.PrimaryKey
 data class Cliente(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
+    val usuarioId: String = "",
     val nome: String,
     val telefone: String,
+    val ativo: Boolean = true,
     val observacoes: String? = null
 )

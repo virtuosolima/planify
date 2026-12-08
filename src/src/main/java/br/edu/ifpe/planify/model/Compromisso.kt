@@ -11,6 +11,7 @@ import java.time.LocalTime
 data class Compromisso(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
+    val usuarioId: String,
     val clienteId: Int, 
     val servicoId: Int,
     val descricao: String,
@@ -19,6 +20,7 @@ data class Compromisso(
     val horarioFinal: LocalTime? = null,
     val valor: Double,
     val statusPagamento: PaymentStatus = PaymentStatus.PENDENTE,
+    val status: AppointmentStatus = AppointmentStatus.ATIVO,
     val observacoes: String? = null,
     val temLembrete: Boolean = false
 )

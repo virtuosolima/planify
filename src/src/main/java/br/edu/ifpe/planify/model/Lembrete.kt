@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 data class Lembrete(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
+    val usuarioId: String,
     val compromissoId: Int,
     val antecedenciaMinutos: Int,
     val ativo: Boolean = true
