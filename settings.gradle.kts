@@ -23,5 +23,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "planify"
-// Mudando de :app para :src para atender ao requisito do professor
-include(":src")
+// Consolidando na estrutura da main
+include(":app")
