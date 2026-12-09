@@ -10,9 +10,9 @@ class ClienteRepository(
     private val clienteDao: ClienteDao,
     private val apiService: PlanifyApiService = RetrofitInstance.apiService
 ) {
-    val allClientes: Flow<List<Cliente>> = clienteDao.getAllClientes()
+    fun getAllClientes(usuarioId: String): Flow<List<Cliente>> = clienteDao.getAllClientes(usuarioId)
 
-    suspend fun getClienteById(id: Int): Cliente? = clienteDao.getClienteById(id)
+    suspend fun getClienteById(id: Int, usuarioId: String): Cliente? = clienteDao.getClienteById(id, usuarioId)
 
     suspend fun insert(cliente: Cliente) = clienteDao.insertCliente(cliente)
 
