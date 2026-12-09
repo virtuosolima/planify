@@ -47,12 +47,24 @@ class CompromissoViewModel(
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Carregando)
     val uiState: StateFlow<HomeUiState> = _uiState
 
-    init {
-        // Observa mudanças para atualizar o estado da UI da Home
-        viewModelScope.launch {
-            compromissosForDate.collect { lista ->
-                _uiState.value = if (lista.isEmpty()) HomeUiState.Vazio else HomeUiState.Sucesso(lista)
-            }
+    private var observarJob: Job? = null
+
+    init { observar() }
+
+    private fun observar() {
+        observarJob?.cancel()
+        observarJob = viewModelScope.launch {
+            _uiState.value = HomeUiState.Carregando
+            combine(authRepository.currentUser, _selectedDate) { user, date -> user?.uid to date }
+                .flatMapLatest { (uid, date) ->
+                    if (uid != null) repository.getCompromissosByDate(date, uid) else flowOf(emptyList())
+                }
+                .catch {
+                    _uiState.value = HomeUiState.Erro("Não foi possível carregar os compromissos. Tente novamente.")
+                }
+                .collect { lista ->
+                    _uiState.value = if (lista.isEmpty()) HomeUiState.Vazio else HomeUiState.Sucesso(lista)
+                }
         }
     }
 
@@ -83,7 +95,7 @@ class CompromissoViewModel(
         val compromissoCancelado = compromisso.copy(status = AppointmentStatus.CANCELADO)
         repository.update(compromissoCancelado)
         notificationScheduler.cancelNotification(compromisso.id)
-        
+
         // Notificação do Android (Sistema)
         notificationScheduler.showImmediateNotification(
             title = "Compromisso Cancelado",
@@ -94,7 +106,7 @@ class CompromissoViewModel(
         // Notificação Interna (Banco de Dados)
         val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
         val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-        
+
         notificacaoRepository.insert(
             Notificacao(
                 usuarioId = currentUserId,
@@ -109,10 +121,8 @@ class CompromissoViewModel(
         repository.delete(compromisso)
         notificationScheduler.cancelNotification(compromisso.id)
     }
-    
-    fun recarregar() {
-        // A reatividade via Flow já cuida do recarregamento
-    }
+
+    fun recarregar() = observar()
 }
 
 class CompromissoViewModelFactory(
