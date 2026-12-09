@@ -1,9 +1,12 @@
 package br.edu.ifpe.planify.notification
 
 import android.app.AlarmManager
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.core.app.NotificationCompat
+import br.edu.ifpe.planify.MainActivity
 import br.edu.ifpe.planify.model.Compromisso
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -26,7 +29,6 @@ class NotificationScheduler(private val context: Context) {
         )
 
         // Calcula o horário do lembrete (por padrão 30 minutos antes)
-        // No futuro isso pode ser configurável pela entidade Lembrete
         val appointmentDateTime = LocalDateTime.of(compromisso.data, compromisso.horarioInicial)
         val reminderTime = appointmentDateTime.minusMinutes(30)
             .atZone(ZoneId.systemDefault())
@@ -40,6 +42,32 @@ class NotificationScheduler(private val context: Context) {
                 pendingIntent
             )
         }
+    }
+
+    fun showImmediateNotification(title: String, message: String, notificationId: Int) {
+        val channelId = "planify_system_alerts"
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            notificationId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .build()
+
+        notificationManager.notify(notificationId, notification)
     }
 
     fun cancelNotification(compromissoId: Int) {

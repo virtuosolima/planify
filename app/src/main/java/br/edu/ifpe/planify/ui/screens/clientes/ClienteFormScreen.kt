@@ -2,13 +2,18 @@ package br.edu.ifpe.planify.ui.screens.clientes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import br.edu.ifpe.planify.model.Cliente
 import br.edu.ifpe.planify.ui.viewmodel.ClienteViewModel
@@ -65,7 +70,7 @@ fun ClienteFormScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background(Color(0xFFF8F9FA))
+                .background(MaterialTheme.colorScheme.background)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -73,27 +78,32 @@ fun ClienteFormScreen(
                 value = nome,
                 onValueChange = { nome = it },
                 label = "Nome Completo",
-                placeholder = "Digite o nome do cliente"
+                placeholder = "Digite o nome do cliente",
+                leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) }
             )
 
             PlanifyTextField(
                 value = telefone,
                 onValueChange = { telefone = it },
                 label = "Telefone",
-                placeholder = "(81) 98888-7777"
+                placeholder = "(81) 98888-7777",
+                leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
             )
 
             PlanifyTextField(
                 value = observacoes,
                 onValueChange = { observacoes = it },
                 label = "Observações (Opcional)",
-                placeholder = "Ex: Prefere atendimento à tarde"
+                placeholder = "Ex: Prefere atendimento à tarde",
+                leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) }
             )
 
             Spacer(modifier = Modifier.weight(1f))
 
             PlanifyButton(
                 text = if (isEditing) "Salvar Alterações" else "Cadastrar Cliente",
+                enabled = nome.isNotBlank() && telefone.isNotBlank(),
                 onClick = {
                     val cliente = Cliente(
                         id = clienteId ?: 0,

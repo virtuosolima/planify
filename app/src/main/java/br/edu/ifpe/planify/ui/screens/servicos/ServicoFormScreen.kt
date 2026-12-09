@@ -2,13 +2,18 @@ package br.edu.ifpe.planify.ui.screens.servicos
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import br.edu.ifpe.planify.model.Servico
 import br.edu.ifpe.planify.ui.viewmodel.ServicoViewModel
@@ -63,7 +68,7 @@ fun ServicoFormScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background(Color(0xFFF8F9FA))
+                .background(MaterialTheme.colorScheme.background)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -71,30 +76,36 @@ fun ServicoFormScreen(
                 value = nome,
                 onValueChange = { nome = it },
                 label = "Nome do Serviço",
-                placeholder = "Ex: Corte de Cabelo"
+                placeholder = "Ex: Corte de Cabelo",
+                leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) }
             )
 
             PlanifyTextField(
                 value = descricao,
                 onValueChange = { descricao = it },
                 label = "Descrição",
-                placeholder = "O que está incluído no serviço?"
+                placeholder = "O que está incluído no serviço?",
+                leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) }
             )
 
             PlanifyTextField(
                 value = preco,
                 onValueChange = { preco = it },
                 label = "Preço Base (R$)",
-                placeholder = "0,00"
+                placeholder = "0,00",
+                leadingIcon = { Icon(Icons.Default.ShoppingCart, contentDescription = null) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
 
             Spacer(modifier = Modifier.weight(1f))
 
             PlanifyButton(
                 text = if (isEditing) "Salvar Alterações" else "Cadastrar Serviço",
+                enabled = nome.isNotBlank() && preco.isNotBlank(),
                 onClick = {
                     val servico = Servico(
                         id = servicoId ?: 0,
+                        usuarioId = "", // Será preenchido pelo ViewModel
                         nome = nome,
                         descricao = descricao,
                         preco = preco.toDoubleOrNull() ?: 0.0

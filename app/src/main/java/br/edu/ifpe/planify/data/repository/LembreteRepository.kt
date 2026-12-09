@@ -5,10 +5,10 @@ import br.edu.ifpe.planify.model.Lembrete
 import kotlinx.coroutines.flow.Flow
 
 class LembreteRepository(private val lembreteDao: LembreteDao) {
-    val allLembretes: Flow<List<Lembrete>> = lembreteDao.getAllLembretes()
+    fun getAllLembretes(usuarioId: String): Flow<List<Lembrete>> = lembreteDao.getAllLembretes(usuarioId)
 
-    fun getLembretesForCompromisso(compromissoId: Int): Flow<List<Lembrete>> = 
-        lembreteDao.getLembretesForCompromisso(compromissoId)
+    fun getLembretesForCompromisso(compromissoId: Int, usuarioId: String): Flow<List<Lembrete>> = 
+        lembreteDao.getLembretesForCompromisso(compromissoId, usuarioId)
 
     suspend fun insert(lembrete: Lembrete) = lembreteDao.insertLembrete(lembrete)
 

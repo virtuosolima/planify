@@ -6,11 +6,11 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ServicoDao {
-    @Query("SELECT * FROM servicos ORDER BY nome ASC")
-    fun getAllServicos(): Flow<List<Servico>>
+    @Query("SELECT * FROM servicos WHERE usuarioId = :usuarioId ORDER BY nome ASC")
+    fun getAllServicos(usuarioId: String): Flow<List<Servico>>
 
-    @Query("SELECT * FROM servicos WHERE id = :id")
-    suspend fun getServicoById(id: Int): Servico?
+    @Query("SELECT * FROM servicos WHERE id = :id AND usuarioId = :usuarioId")
+    suspend fun getServicoById(id: Int, usuarioId: String): Servico?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertServico(servico: Servico)

@@ -1,12 +1,35 @@
 <resources>
     <string name="app_name">Planify</string>
 
-    <!-- Estados da Home -->
+    <!-- Google Auth -->
+    <string name="default_web_client_id">752574177394-o1knomm6he0jbijdptrgid18883d5bgf.apps.googleusercontent.com</string>
+    <string name="btn_google_signin">Continuar com Google</string>
+    <string name="login_tagline">Gestão profissional na palma da sua mão</string>
+
+    <!-- Estados de UI -->
     <string name="estado_carregando">Sincronizando agenda…</string>
     <string name="estado_vazio_titulo">Tudo tranquilo por aqui!</string>
     <string name="estado_vazio_mensagem">Você não tem nenhum compromisso agendado para este dia.</string>
     <string name="estado_erro_titulo">Ops! Ocorreu um problema</string>
     <string name="btn_tentar_novamente">Tentar Novamente</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Dashboard</string>
+    <string name="dashboard_faturamento_semanal">Faturamento (últimos 7 dias)</string>
+    <string name="dashboard_total_periodo">Total do período: %s</string>
+    <string name="dashboard_top_servicos">Serviços mais populares</string>
+    <string name="dashboard_atendimentos_count">%d atendimentos</string>
+    <string name="dashboard_sem_dados">Sem movimentação no período</string>
+
+    <!-- Perfil -->
+    <string name="perfil_title">Meu Perfil</string>
+    <string name="perfil_aparencia">Aparência</string>
+    <string name="perfil_tema_sistema">Tema do Sistema</string>
+    <string name="perfil_modo_claro">Modo Claro</string>
+    <string name="perfil_modo_escuro">Modo Escuro</string>
+    <string name="perfil_sobre">Sobre o App</string>
+    <string name="perfil_versao">Versão</string>
+    <string name="perfil_btn_sair">Sair da Conta</string>
 
     <!-- Mensagens e Navegação -->
     <string name="msg_removido">Compromisso removido</string>
@@ -14,4 +37,5 @@
     <string name="menu_clientes">Clientes</string>
     <string name="menu_servicos">Serviços</string>
     <string name="compromissos_dia">Compromissos do dia</string>
+    <string name="voltar">Voltar</string>
 </resources>
