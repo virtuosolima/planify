@@ -1,0 +1,17 @@
+{
+  "project_info": {
+    "project_number": "planify-app",
+    "project_id": "planify-auth"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:123456789:android:12345",
+        "android_client_info": {
+          "package_name": "br.edu.ifpe.planify"
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
