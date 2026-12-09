@@ -17,3 +17,6 @@ local.properties
 *.keystore
 .kotlin/
 **/build/
+.idea/
+*.apk
+app/release
