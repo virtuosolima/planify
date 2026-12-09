@@ -4,11 +4,9 @@ import androidx.lifecycle.*
 import br.edu.ifpe.planify.data.repository.AuthRepository
 import br.edu.ifpe.planify.data.repository.ServicoRepository
 import br.edu.ifpe.planify.model.Servico
+import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -20,8 +18,12 @@ class ServicoViewModel(
     private val usuarioId: String get() = authRepository.getUserId() ?: ""
 
     val allServicos: StateFlow<List<Servico>> = authRepository.currentUser
-        .flatMapLatest { user ->
-            repository.getAllServicos()
+        .flatMapLatest { user: FirebaseUser? ->
+            if (user != null) {
+                repository.getAllServicos(user.uid)
+            } else {
+                flowOf(emptyList())
+            }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -37,7 +39,7 @@ class ServicoViewModel(
         repository.delete(servico)
     }
 
-    suspend fun getServicoById(id: Int): Servico? = repository.getServicoById(id)
+    suspend fun getServicoById(id: Int): Servico? = repository.getServicoById(id, usuarioId)
 }
 
 class ServicoViewModelFactory(

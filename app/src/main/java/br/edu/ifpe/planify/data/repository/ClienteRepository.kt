@@ -8,34 +8,25 @@ import kotlinx.coroutines.flow.Flow
 
 class ClienteRepository(
     private val clienteDao: ClienteDao,
+    private val authRepository: AuthRepository,
     private val apiService: PlanifyApiService = RetrofitInstance.apiService
 ) {
-    val allClientes: Flow<List<Cliente>> = clienteDao.getAllClientes()
+    private fun getUserId() = authRepository.getUserId() ?: ""
 
-    suspend fun getClienteById(id: Int): Cliente? = clienteDao.getClienteById(id)
+    fun getAllClientes(usuarioId: String): Flow<List<Cliente>> = clienteDao.getAllClientes(usuarioId)
 
-    suspend fun insert(cliente: Cliente) = clienteDao.insertCliente(cliente)
+    suspend fun getClienteById(id: Int, usuarioId: String): Cliente? = clienteDao.getClienteById(id, usuarioId)
 
-    suspend fun update(cliente: Cliente) = clienteDao.updateCliente(cliente)
+    suspend fun insertCliente(cliente: Cliente) = 
+        clienteDao.insertCliente(cliente.copy(usuarioId = getUserId()))
 
-    suspend fun delete(cliente: Cliente) = clienteDao.deleteCliente(cliente)
+    suspend fun updateCliente(cliente: Cliente) = clienteDao.updateCliente(cliente)
 
-    // Integração com Retrofit: buscar clientes remotos
+    suspend fun deleteCliente(cliente: Cliente) = clienteDao.deleteCliente(cliente)
+
     suspend fun fetchClientesRemotos(): Result<List<Cliente>> = try {
         val remotos = apiService.getClientes()
         Result.success(remotos)
-    } catch (e: Exception) {
-        Result.failure(e)
-    }
-
-    // Integração com Retrofit: enviar cliente para o backend
-    suspend fun syncClienteRemoto(cliente: Cliente): Result<Cliente?> = try {
-        val response = apiService.insertCliente(cliente)
-        if (response.isSuccessful) {
-            Result.success(response.body())
-        } else {
-            Result.failure(Exception("Erro na resposta da API: ${response.code()}"))
-        }
     } catch (e: Exception) {
         Result.failure(e)
     }

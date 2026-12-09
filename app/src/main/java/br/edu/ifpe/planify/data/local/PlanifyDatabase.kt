@@ -11,7 +11,7 @@ import br.edu.ifpe.planify.model.*
 
 @Database(
     entities = [Cliente::class, Servico::class, Compromisso::class, Lembrete::class, Notificacao::class],
-    version = 5,
+    version = 15,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

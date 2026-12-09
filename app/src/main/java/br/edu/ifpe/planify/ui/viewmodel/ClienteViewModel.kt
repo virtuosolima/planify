@@ -4,11 +4,9 @@ import androidx.lifecycle.*
 import br.edu.ifpe.planify.data.repository.AuthRepository
 import br.edu.ifpe.planify.data.repository.ClienteRepository
 import br.edu.ifpe.planify.model.Cliente
+import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -17,11 +15,13 @@ class ClienteViewModel(
     private val authRepository: AuthRepository
 ) : ViewModel() {
 
-    private val usuarioId: String get() = authRepository.getUserId() ?: ""
-
     val allClientes: StateFlow<List<Cliente>> = authRepository.currentUser
-        .flatMapLatest { user ->
-            repository.getAllClientes()
+        .flatMapLatest { user: FirebaseUser? ->
+            if (user != null) {
+                repository.getAllClientes(user.uid)
+            } else {
+                flowOf(emptyList())
+            }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 

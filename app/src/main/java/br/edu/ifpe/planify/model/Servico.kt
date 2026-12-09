@@ -9,5 +9,6 @@ data class Servico(
     val id: Int = 0,
     val nome: String,
     val descricao: String = "",
-    val preco: Double
+    val preco: Double,
+    val usuarioId: String = ""
 )

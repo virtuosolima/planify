@@ -28,6 +28,7 @@ class NotificationScheduler(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        // Combina LocalDate e LocalTime para obter o instante exato
         val triggerTime = LocalDateTime.of(compromisso.data, compromisso.horarioInicial)
             .atZone(ZoneId.systemDefault())
             .toInstant()
@@ -51,23 +52,5 @@ class NotificationScheduler(private val context: Context) {
             context, id, intent, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
         )
         pendingIntent?.let { alarmManager.cancel(it) }
-    }
-
-    fun showImmediateNotification(title: String, message: String, notificationId: Int) {
-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channelId = "planify_notifications"
-        
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(channelId, "Planify Alerts", NotificationManager.IMPORTANCE_HIGH)
-            notificationManager.createNotificationChannel(channel)
-        }
-
-        val notification = androidx.core.app.NotificationCompat.Builder(context, channelId)
-            .setContentTitle(title)
-            .setContentText(message)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .build()
-
-        notificationManager.notify(notificationId, notification)
     }
 }
